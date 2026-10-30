@@ -18,6 +18,7 @@ toml = "0.8"
 
 # Crypto (pure Rust — no OpenSSL, no C toolchain needed for these)
 argon2 = "0.5"
+rpassword = "7"
 sha2 = "0.10"
 hmac = "0.12"
 base64 = "0.22"

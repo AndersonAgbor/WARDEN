@@ -13,6 +13,8 @@
 //! The `warden` binary: CLI over the core library.
 
 use serde_json::{json, Value};
+use argon2::password_hash::{rand_core::OsRng, PasswordHasher, SaltString};
+use argon2::Argon2;
 use std::process::ExitCode;
 use warden::agent::Agent;
 use warden::capture::ClipBackend;
@@ -67,6 +69,7 @@ COMMANDS:
     verify              Verify the audit hash chain
     purge               Delete ALL local data (FR-CF-09)
     selftest            Verify the installation end to end
+    password reset      Set a new administrator password (hidden input)
 
 OPTIONS:
     --config <path>     Path to config.toml
@@ -596,6 +599,12 @@ fn run() -> Result<i32, String> {
         return Ok(1);
     }
 
+    // Password recovery must work even when the normal app config is damaged
+    // or unavailable, so handle it before loading configuration.
+    if cli.command == "password" {
+        return cmd_password(&cli);
+    }
+
     let cfg = load(&cli)?;
     if cli.verbose {
         logging::set_level("debug");
@@ -617,6 +626,42 @@ fn run() -> Result<i32, String> {
         "selftest" => cmd_selftest(&cli, cfg),
         other => Err(format!("unknown command {other:?}\n\n{USAGE}")),
     }
+}
+
+fn cmd_password(cli: &Cli) -> Result<i32, String> {
+    if cli.positional.as_slice() != ["reset"] {
+        return Err(format!("usage: {} password reset", exe_name()));
+    }
+
+    eprintln!("Enter a new administrator password (minimum 12 characters). Input is hidden.");
+    let password = rpassword::prompt_password("New password: ")
+        .map_err(|e| format!("could not read password: {e}"))?;
+    let confirm = rpassword::prompt_password("Confirm password: ")
+        .map_err(|e| format!("could not read confirmation: {e}"))?;
+    if password != confirm {
+        return Err("passwords do not match; password was not changed".into());
+    }
+    if password.chars().count() < 12 {
+        return Err("password must be at least 12 characters; password was not changed".into());
+    }
+    if password.len() > 256 {
+        return Err("password must be 256 bytes or fewer; password was not changed".into());
+    }
+
+    let salt = SaltString::generate(&mut OsRng);
+    let hash = Argon2::default()
+        .hash_password(password.as_bytes(), &salt)
+        .map_err(|e| format!("could not hash password: {e}"))?
+        .to_string();
+    let data_dir = config::data_dir();
+    std::fs::create_dir_all(&data_dir)
+        .map_err(|e| format!("could not create {}: {e}", data_dir.display()))?;
+    let path = data_dir.join("admin_password.hash");
+    std::fs::write(&path, hash)
+        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    println!("Administrator password updated.");
+    println!("Restart WARDEN for the dashboard to use the new password.");
+    Ok(0)
 }
 
 fn main() -> ExitCode {
