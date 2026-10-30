@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WARDEN Link Observer — Options</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --maroon: #842029;
+        --ink: #1b1b1d;
+        --muted: #5c5c66;
+        --line: #d9d9e0;
+        --ok: #1a7f37;
+        --warn: #9a6700;
+        --bad: #b42318;
+      }
+      [hidden] { display: none !important; }
+      @media (prefers-color-scheme: dark) {
+        :root { --ink: #f2f2f5; --muted: #a5a5b0; --line: #3a3a44; }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0 auto;
+        padding: 28px 24px 60px;
+        max-width: 760px;
+        font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: var(--ink);
+        background: Canvas;
+      }
+      h1 { font-size: 20px; display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+      h1 img { width: 28px; height: 28px; }
+      h2 { font-size: 15px; margin: 28px 0 8px; }
+      p.lede { color: var(--muted); margin: 0 0 8px; }
+      section { border-top: 1px solid var(--line); padding-top: 4px; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 2px 10px; font-size: 12px;
+      }
+      .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+      .pill .dot.on { background: var(--ok); }
+      .pill .dot.off { background: var(--bad); }
+      .pill .dot.warn { background: var(--warn); }
+      button {
+        font: inherit; border-radius: 6px; border: 1px solid var(--line);
+        background: transparent; color: inherit; padding: 6px 12px; cursor: pointer;
+      }
+      button:hover { border-color: var(--muted); }
+      button.primary { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+      button.danger { color: var(--bad); border-color: var(--bad); }
+      button:disabled { opacity: 0.55; cursor: default; }
+      input[type="text"] {
+        font: inherit; padding: 6px 10px; border-radius: 6px;
+        border: 1px solid var(--line); background: transparent; color: inherit; min-width: 260px;
+      }
+      textarea {
+        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        width: 100%; min-height: 96px; padding: 8px 10px; border-radius: 6px;
+        border: 1px solid var(--line); background: transparent; color: inherit;
+        resize: vertical;
+      }
+      label.field { display: block; margin: 12px 0 6px; font-weight: 600; }
+      ul { list-style: none; margin: 10px 0 0; padding: 0; }
+      li {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 7px 0; border-bottom: 1px solid var(--line);
+      }
+      li code { font-size: 13px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      label.toggle { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; cursor: pointer; }
+      label.toggle input { margin-top: 3px; }
+      label.toggle span small { display: block; color: var(--muted); }
+      .muted { color: var(--muted); }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+      .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+      #save-note { color: var(--ok); font-size: 12.5px; min-height: 18px; }
+      footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 12.5px; }
+      table.kv { border-collapse: collapse; font-size: 12.5px; }
+      table.kv td { padding: 3px 14px 3px 0; vertical-align: top; }
+      table.kv td:first-child { color: var(--muted); white-space: nowrap; }
+      .admin-lock {
+        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        padding: 24px; background: radial-gradient(ellipse at 50% 35%, rgba(132,32,41,.28), transparent 48%),
+          rgba(5, 8, 14, .78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      }
+      .admin-card {
+        width: min(100%, 420px); padding: 32px; border: 1px solid rgba(255,255,255,.15);
+        border-radius: 20px; color: #f8fafc; background: linear-gradient(145deg, rgba(25,31,44,.96), rgba(12,15,24,.96));
+        box-shadow: 0 28px 90px rgba(0,0,0,.55), 0 0 60px rgba(132,32,41,.16);
+      }
+      .admin-mark { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 18px;
+        border: 1px solid rgba(255,100,110,.38); border-radius: 16px; color: #ff7b84;
+        background: rgba(132,32,41,.2); font-size: 24px; }
+      .admin-card h2 { margin: 0 0 6px; font-size: 22px; }
+      .admin-card p { margin: 0 0 20px; color: #aab2c0; }
+      .admin-card label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c4cad4; }
+      .admin-card input { width: 100%; padding: 12px 13px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px;
+        outline: none; color: #fff; background: rgba(255,255,255,.06); font: inherit; }
+      .admin-card input:focus { border-color: #ff7b84; box-shadow: 0 0 0 3px rgba(255,123,132,.16); }
+      .admin-card button { width: 100%; margin-top: 16px; padding: 11px 14px; border: 0; border-radius: 10px;
+        color: #fff; background: linear-gradient(110deg, #842029, #b52c3b); font-weight: 700; }
+      .admin-card button:disabled { opacity: .65; }
+      .admin-error { min-height: 20px; margin: 10px 0 0 !important; color: #ff9aa2 !important; font-size: 13px; }
+      .admin-hint { margin-top: 16px !important; margin-bottom: 0 !important; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="admin-lock" id="admin-lock">
+      <form class="admin-card" id="admin-login" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+        <div class="admin-mark" aria-hidden="true">◆</div>
+        <h2 id="admin-title">Administrator access</h2>
+        <p>Authenticate to open WARDEN Link Observer settings.</p>
+        <label for="admin-password">Password</label>
+        <input id="admin-password" type="password" required autocomplete="current-password" maxlength="256" autofocus />
+        <button id="admin-submit" type="submit">Unlock settings</button>
+        <p class="admin-error" id="admin-error" role="alert"></p>
+        <p class="admin-hint">This page is locked again when you reopen or refresh it.</p>
+      </form>
+    </div>
+
+    <h1><img src="icons/icon48.png" alt="" width="28" height="28" />WARDEN Link Observer</h1>
+    <p class="lede">
+      This extension observes URLs you send from web applications and forwards them to the local
+      WARDEN agent over native messaging. It has no network permissions of its own.
+    </p>
+
+    <section>
+      <h2>Observation permission</h2>
+      <p>
+        <span class="pill"><span class="dot" id="perm-dot"></span><span id="perm-text">Checking…</span></span>
+      </p>
+      <p class="note" id="perm-note"></p>
+      <div class="row" style="margin-top: 8px">
+        <button class="primary" id="grant">Enable observation</button>
+        <button class="danger" id="revoke">Disable observation</button>
+      </div>
+      <p class="note">
+        Access is requested only when you click the button above, never at install time
+        (SRS FR-BX-09). Revoking it immediately stops all observation.
+      </p>
+    </section>
+
+    <section>
+      <h2>Don't observe these sites</h2>
+      <p class="note">
+        Hosts on this list are never observed, and nothing from them is sent to the agent
+        (SRS FR-BX-08 and FR-BX-12). Subdomains of an entry are covered by that entry.
+      </p>
+      <div class="row" style="margin-top: 10px">
+        <input type="text" id="host-input" placeholder="example.com" spellcheck="false" autocomplete="off" />
+        <button id="add-host">Add host</button>
+      </div>
+      <ul id="host-list"></ul>
+    </section>
+
+    <section>
+      <h2>Blocking</h2>
+      <p class="note">
+        Blocking stops <em>this browser</em> from loading a listed host, using declarativeNetRequest
+        rules. It is browser-scoped: it never filters, blocks, or even sees the traffic of any other
+        application on this machine. It is <strong>off by default</strong> (SRS C-06).
+      </p>
+      <label class="toggle">
+        <input type="checkbox" id="blocking-enabled" />
+        <span>
+          Block listed sites in this browser
+          <small>
+            Off by default. Nothing is blocked until you turn this on, and turning it off removes
+            every rule the extension installed.
+          </small>
+        </span>
+      </label>
+      <p class="note" id="blocking-note"></p>
+
+      <label class="field" for="custom-blocklist">Your own blocked domains — one per line</label>
+      <textarea
+        id="custom-blocklist"
+        rows="6"
+        spellcheck="false"
+        autocomplete="off"
+        aria-describedby="custom-count blocking-invalid"
+        placeholder="example.com&#10;ads.example.net"
+      ></textarea>
+      <p class="note" id="custom-count" role="status">0 valid, 0 invalid</p>
+      <p class="note" id="blocking-invalid"></p>
+      <div class="row" style="margin-top: 8px">
+        <button id="save-blocklist">Save blocked domains</button>
+        <button id="refresh-blocklist">Refresh blocklist from agent now</button>
+      </div>
+      <p class="note" id="rule-count" role="status">Blocked domains now in effect: —</p>
+      <p class="note">
+        Lines that are not plain hostnames are ignored and counted above. Subdomains of a listed
+        domain are blocked with it. Hosts on the “Don’t observe these sites” list above are never
+        blocked, so that opt-out always wins.
+      </p>
+    </section>
+
+    <section>
+      <h2>Private windows</h2>
+      <label class="toggle">
+        <input type="checkbox" id="incognito" />
+        <span>
+          Observe pages in incognito / private windows
+          <small>
+            Off by default. SRS FR-BX-12 requires explicit opt-in before any private-window
+            activity is observed. This also requires the extension to be allowed in incognito,
+            which is a browser-level setting, not an extension one.
+          </small>
+        </span>
+      </label>
+      <p class="note" id="incognito-note"></p>
+    </section>
+
+    <section>
+      <h2>Capture channels</h2>
+      <p class="note">Turn individual observation paths off if they prove noisy.</p>
+      <div class="grid">
+        <label class="toggle">
+          <input type="checkbox" data-kind="navigation" />
+          <span>Navigations<small>Main-frame navigation to a URL (FR-BX-05).</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-kind="request_body" />
+          <span>Request bodies<small>URLs inside observed request bodies (FR-BX-01).</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-kind="form_submit" />
+          <span>Form submissions<small>URL-bearing form fields before submit (FR-BX-04).</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-kind="fetch" />
+          <span>fetch()<small>URLs in fetch arguments (FR-BX-03).</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-kind="xhr" />
+          <span>XMLHttpRequest<small>URLs in XHR send bodies (FR-BX-03).</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" data-kind="beacon" />
+          <span>sendBeacon<small>URLs in beacon payloads (FR-BX-03).</small></span>
+        </label>
+      </div>
+      <p id="save-note" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Native host</h2>
+      <p class="note" id="native-note">Checking…</p>
+      <p class="note">
+        The host must be installed before anything can be delivered. Run
+        <code>warden-nmh --install</code> from the WARDEN agent, then reload this page.
+      </p>
+      <table class="kv">
+        <tr><td>Host name</td><td><code id="k-host"></code></td></tr>
+        <tr><td>Contract</td><td><code>v<span id="k-version"></span></code></td></tr>
+        <tr><td>URL cap</td><td><span id="k-maxurl"></span> characters</td></tr>
+        <tr><td>Body cap</td><td><span id="k-maxbody"></span> KiB scanned per request</td></tr>
+        <tr><td>Delivered</td><td><span id="k-sent">0</span> this session</td></tr>
+        <tr><td>Dropped</td><td><span id="k-dropped">0</span> this session</td></tr>
+      </table>
+      <div class="row" style="margin-top: 10px">
+        <button id="clear-stats">Reset counters</button>
+      </div>
+    </section>
+
+    <footer>
+      WARDEN link observation agent — browser capture channel. All egress happens in the agent;
+      the extension talks only to <code>com.warden.agent</code> on this machine.
+    </footer>
+
+    <script src="common.js"></script>
+    <script src="blocklist.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

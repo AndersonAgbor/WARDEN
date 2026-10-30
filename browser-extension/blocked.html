@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Site blocked by WARDEN</title>
+    <link rel="stylesheet" href="blocked.css" />
+  </head>
+  <body>
+    <main class="card" aria-labelledby="title">
+      <header class="brand">
+        <img src="icons/icon48.png" alt="" width="30" height="30" />
+        <span>WARDEN <span class="brand-sub">LINK PROTECTION</span></span>
+      </header>
+
+      <div class="shield" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 4 40 10v12c0 10.4-6.8 18-16 22C14.8 40 8 32.4 8 22V10l16-6Z" />
+          <path d="m17 17 14 14m0-14L17 31" />
+        </svg>
+      </div>
+
+      <p class="eyebrow">CONNECTION STOPPED</p>
+      <h1 id="title">This site is blocked</h1>
+      <p class="description">
+        WARDEN stopped this page because its domain is on your block list.
+        The site was not opened.
+      </p>
+
+      <div class="status" role="status">
+        <span class="status-dot"></span>
+        <span>Blocked by your WARDEN protection settings</span>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="go-back" type="button">Go back</button>
+        <button class="secondary" id="settings" type="button">Review settings</button>
+      </div>
+
+      <footer>Your browsing protection is active on this device.</footer>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "com.warden.agent",
+  "description": "WARDEN agent native messaging host — receives browser capture events (SRS FR-BX-*).",
+  "path": "REPLACE_WITH_ABSOLUTE_PATH_TO/warden-nmh",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://REPLACE_WITH_EXTENSION_ID/"]
+}

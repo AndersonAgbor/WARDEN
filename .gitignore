@@ -1,0 +1,22 @@
+# Local runtime data and credentials
+.run/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Downloaded toolchains and build outputs
+.winbuild/
+dist/*.exe
+rust/target/
+rust/wincheck/target/
+
+# Python caches and generated files
+__pycache__/
+*.py[cod]
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

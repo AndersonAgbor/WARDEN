@@ -1,0 +1,9 @@
+[package]
+name = "wincheck"
+version = "0.0.0"
+edition = "2021"
+
+# Deliberately zero dependencies: this crate exists only to type-check the real
+# Windows FFI backend against the x86_64-pc-windows-gnu target without needing
+# rusqlite/ring's C toolchain (which would otherwise gate `cargo check`).
+[dependencies]
